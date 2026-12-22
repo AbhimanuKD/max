@@ -30,7 +30,11 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer installs desktop build libraries and VLC/FFmpeg on the supported Linux package managers, builds Max in release mode, and adds it to `~/.local/bin` and the application menu.
+The installer installs Linux desktop build libraries, builds Max in release mode, and adds it to `~/.local/bin` and the application menu.
+
+## Platform packages
+
+Run `scripts/package-linux.sh` after a Linux release build to create a Debian package and portable archive under `release/linux/`. On Windows, run `scripts/package-windows.ps1` in PowerShell to build `Max.exe` and a ZIP package under `release/windows/`. These packages are not published automatically yet.
 
 ## Usage
 
