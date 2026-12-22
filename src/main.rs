@@ -143,25 +143,6 @@ fn mpris_set_shuffle(shuffle: bool) -> Result<String, String> {
             continue;
         }
 
-        #[cfg(not(target_os = "linux"))]
-        fn mpris_call(_method: &str) -> Result<String, String> {
-            Err("External player controls are only supported on Linux".to_string())
-        }
-
-        #[cfg(not(target_os = "linux"))]
-        fn mpris_set_volume(_volume: f64) -> Result<String, String> {
-            Err("External player controls are only supported on Linux".to_string())
-        }
-
-        #[cfg(not(target_os = "linux"))]
-        fn mpris_set_loop_status(_loop_status: &str) -> Result<String, String> {
-            Err("External player controls are only supported on Linux".to_string())
-        }
-
-        #[cfg(not(target_os = "linux"))]
-        fn mpris_set_shuffle(_shuffle: bool) -> Result<String, String> {
-            Err("External player controls are only supported on Linux".to_string())
-        }
         let proxy = Proxy::new(
             &connection,
             name,
@@ -174,6 +155,26 @@ fn mpris_set_shuffle(shuffle: bool) -> Result<String, String> {
         }
     }
     Err("No compatible MPRIS media player found".to_string())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn mpris_call(_method: &str) -> Result<String, String> {
+    Err("External player controls are only supported on Linux".to_string())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn mpris_set_volume(_volume: f64) -> Result<String, String> {
+    Err("External player controls are only supported on Linux".to_string())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn mpris_set_loop_status(_loop_status: &str) -> Result<String, String> {
+    Err("External player controls are only supported on Linux".to_string())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn mpris_set_shuffle(_shuffle: bool) -> Result<String, String> {
+    Err("External player controls are only supported on Linux".to_string())
 }
 
 impl Default for PlayerState {
