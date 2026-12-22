@@ -9,6 +9,11 @@ if [[ -z "$VERSION" ]]; then
     echo "Could not read package version from Cargo.toml" >&2
     exit 1
 fi
+HOST="$(rustc -vV | sed -n 's/^host: //p')"
+if [[ "$HOST" != x86_64-unknown-linux-gnu ]]; then
+    echo "This release script packages x86_64 Linux only; detected Rust host: ${HOST:-unknown}" >&2
+    exit 1
+fi
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT

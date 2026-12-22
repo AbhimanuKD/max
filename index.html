@@ -146,7 +146,7 @@
           <article class="card"><div class="icon">♫</div><h3>Music library</h3><p>Browse local audio and read embedded track titles. Supports MP3, WAV, FLAC, OGG, M4A, AAC, OPUS, and WMA file types.</p></article>
           <article class="card"><div class="icon">▣</div><h3>Video collection</h3><p>Find MP4, MKV, AVI, MOV, WebM, M4V, and WMV files, then open them in your default video player.</p></article>
           <article class="card"><div class="icon">↓</div><h3>Direct downloads</h3><p>Save direct media URLs to your library for offline access. Only download media you have permission to use.</p></article>
-          <article class="card"><div class="icon">⤨</div><h3>Queue and discovery</h3><p>Queue tracks, browse your library, and use shuffle or repeat options.</p></article>
+          <article class="card"><div class="icon">⤨</div><h3>Queue and discovery</h3><p>Queue tracks, browse your library, and optionally shuffle the next library selection.</p></article>
           <article class="card"><div class="icon">⌂</div><h3>Local by default</h3><p>Your media stays on your device. Max does not require an account or cloud library.</p></article>
           <article class="card"><div class="icon">⌘</div><h3>Open source</h3><p>Written in Rust and released under the MIT license. Read the source, report issues, and contribute on GitHub.</p></article>
         </div>
@@ -157,22 +157,24 @@
       <div class="wrap">
         <div class="eyebrow">Downloads and builds</div>
         <h2>Choose your platform.</h2>
-        <p class="section-lead">The current public release contains ready-to-download Linux packages. Windows packaging instructions are provided; a Windows executable is not included yet.</p>
+        <p class="section-lead">Download ready-to-use Linux and Windows x86_64 builds from the public GitHub release.</p>
         <div class="downloads">
           <article class="download">
             <h3>Linux · x86_64</h3>
-            <p>Debian/Ubuntu package or portable archive. Install the `.deb` with your package manager or download the archive from the repository.</p>
-            <a class="button" href="https://github.com/AbhimanuKD/max/tree/main/release/linux">View Linux files</a>
+            <p>Debian/Ubuntu package or portable archive. Both downloads are built for 64-bit Linux.</p>
+            <a class="button" href="https://github.com/AbhimanuKD/max/releases/latest/download/max-player_0.1.0_amd64.deb">Download .deb</a>
+            <a class="button secondary" href="https://github.com/AbhimanuKD/max/releases/latest/download/Max-Linux-x86_64.tar.gz">Portable .tar.gz</a>
             <pre>sudo apt install ./max-player_0.1.0_amd64.deb</pre>
           </article>
           <article class="download">
             <h3>Windows · x86_64</h3>
-            <p>Build the native executable on Windows with Rust. The packaging script prepares `Max.exe` and a ZIP under `release/windows/`.</p>
-            <a class="button secondary" href="https://github.com/AbhimanuKD/max/blob/main/scripts/package-windows.ps1">Windows build script</a>
-            <pre>.\scripts\package-windows.ps1</pre>
+            <p>Download the 64-bit Windows app or a ZIP with documentation. The executable is unsigned, so Windows may show a SmartScreen warning.</p>
+            <a class="button" href="https://github.com/AbhimanuKD/max/releases/latest/download/Max.exe">Download Max.exe</a>
+            <a class="button secondary" href="https://github.com/AbhimanuKD/max/releases/latest/download/Max-Windows-x86_64.zip">Download .zip</a>
+            <pre>Run Max.exe from the official GitHub release</pre>
           </article>
         </div>
-        <div class="notice"><strong>Playback note:</strong> Max is a media library UI, not an embedded VLC replacement. It launches your system’s default audio/video player. MPRIS transport controls are available on compatible Linux desktops.</div>
+        <div class="notice"><strong>Playback note:</strong> Max organizes your media and opens it in your system’s default audio/video player; it is not an embedded VLC replacement. Use that player for pause, stop, and volume. Direct downloads require HTTPS, accept supported audio formats up to 512 MiB, and never overwrite existing files.</div>
       </div>
     </section>
 

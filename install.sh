@@ -6,18 +6,23 @@ if [[ ! -f Cargo.toml ]]; then
     exit 1
 fi
 
+if ! command -v cargo >/dev/null 2>&1; then
+    echo "Rust and Cargo are required. Install Rust from https://rustup.rs, then run this installer again."
+    exit 1
+fi
+
 if command -v apt-get >/dev/null 2>&1; then
     sudo apt-get update
     sudo apt-get install -y build-essential pkg-config libx11-dev libxcursor-dev \
-        libxkbcommon-dev libwayland-dev libasound2-dev ffmpeg vlc
+        libxkbcommon-dev libwayland-dev libasound2-dev
 elif command -v dnf >/dev/null 2>&1; then
     sudo dnf install -y gcc pkg-config libX11-devel libXcursor-devel libxkbcommon-devel \
-        wayland-devel alsa-lib-devel ffmpeg vlc
+        wayland-devel alsa-lib-devel
 elif command -v pacman >/dev/null 2>&1; then
     sudo pacman -Sy --needed --noconfirm base-devel pkgconf libx11 libxcursor libxkbcommon \
-        wayland alsa-lib ffmpeg vlc
+        wayland alsa-lib
 else
-    echo "Unsupported package manager. Install Rust, ALSA, FFmpeg, VLC, and desktop build libraries manually."
+    echo "Unsupported package manager. Install Rust and the Linux desktop build libraries manually."
     exit 1
 fi
 

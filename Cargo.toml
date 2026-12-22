@@ -2,7 +2,7 @@
 name = "max-player"
 version = "0.1.0"
 edition = "2021"
-description = "A fully offline, open-source music and video player"
+description = "An open-source Rust desktop media library for offline audio and video"
 license = "MIT"
 
 [[bin]]
@@ -21,7 +21,4 @@ open = "5"
 walkdir = "2"
 url = "2"
 lofty = "0.22"
-
-[target.'cfg(target_os = "linux")'.dependencies]
-zbus = { version = "5", default-features = false, features = ["blocking-api"] }
 

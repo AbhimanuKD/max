@@ -11,20 +11,20 @@
 - Video library support: MP4, MKV, AVI, MOV, WebM, M4V, and WMV
 - Open media with the operating system's default player
 - Direct media URL downloads for offline use
-- Queue, shuffle, repeat, and system-player control integration
+- Local queue and optional shuffle for the next library selection
 - Configurable Instagram and LinkedIn links
 - No account or cloud-library requirement
 
-> **Playback:** Max is a local library and launcher, not an embedded VLC replacement. Audio and video play in your system's default media player. MPRIS transport control works with compatible Linux desktop players.
+> **Playback:** Max is a local library and launcher, not an embedded VLC replacement. Audio and video play in your system's default media player; use that player for pause, stop, and volume.
 
 ## Downloads
 
-The Linux packages currently available in the repository are:
+The latest public release has:
 
-- [Debian/Ubuntu `.deb`](release/linux/max-player_0.1.0_amd64.deb)
-- [Linux x86_64 portable archive](release/linux/Max-Linux-x86_64.tar.gz)
+- Linux x86_64: Debian/Ubuntu `.deb` and portable archive
+- Windows x86_64: `Max.exe` and ZIP package
 
-Windows packaging instructions and a PowerShell build script are included. A prebuilt Windows `.exe` will be attached after the Windows release build succeeds.
+Download the latest builds from [GitHub Releases](https://github.com/AbhimanuKD/max/releases/latest). Build scripts and source are included in this repository.
 
 ## Install on Linux
 
@@ -80,7 +80,11 @@ On a Windows machine with Rust installed, run in PowerShell:
 .\scripts\package-windows.ps1
 ```
 
-This builds `Max.exe` and a ZIP archive under `release\windows\`. Windows packaging has not been run or verified in this Linux environment.
+This builds `Max.exe` and a ZIP archive under `release\windows\`. The current public Windows release is built on GitHub Actions' Windows runner.
+
+## Download safety
+
+Direct downloads accept HTTPS audio URLs only, follow HTTPS redirects only, and are limited to 512 MiB and five redirects. Filenames are sanitized, existing files are never overwritten, and incomplete downloads stay in hidden temporary files rather than appearing as finished tracks. Importing local files also preserves existing same-named files.
 
 ## Usage
 
@@ -88,7 +92,7 @@ This builds `Max.exe` and a ZIP archive under `release\windows\`. Windows packag
 2. Open **Library** and use **Add files** to copy media into the library, or choose a folder to scan.
 3. Use **Music** or **Video** to browse the discovered local files.
 4. Select a media item to open it with your system's default player.
-5. In **Download**, enter a direct media file URL to save it to the library. Respect copyright and the source site's terms.
+5. In **Download**, enter a direct HTTPS audio-file URL to save it to the library. Respect copyright and the source site's terms; only download from sources you trust.
 6. In **About**, add your own Instagram and LinkedIn profile URLs and save.
 
 ## Privacy and social links
