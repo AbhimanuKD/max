@@ -24,7 +24,7 @@ The Linux packages currently available in the repository are:
 - [Debian/Ubuntu `.deb`](release/linux/max-player_0.1.0_amd64.deb)
 - [Linux x86_64 portable archive](release/linux/Max-Linux-x86_64.tar.gz)
 
-Windows packaging instructions and a PowerShell build script are included, but a prebuilt Windows `.exe` is not currently published. Build it on Windows using the instructions below.
+Windows packaging instructions and a PowerShell build script are included. A prebuilt Windows `.exe` will be attached after the Windows release build succeeds.
 
 ## Install on Linux
 

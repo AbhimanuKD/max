@@ -14,6 +14,7 @@ use lofty::{file::TaggedFileExt, probe::Probe, tag::Accessor};
 use serde::{Deserialize, Serialize};
 use url::Url;
 use walkdir::WalkDir;
+#[cfg(target_os = "linux")]
 use zbus::blocking::{Connection, Proxy};
 
 const AUDIO_EXTENSIONS: &[&str] = &["mp3", "wav", "flac", "ogg", "m4a", "aac", "opus", "wma"];
@@ -48,6 +49,7 @@ struct PlayerState {
     social: SocialLinks,
 }
 
+#[cfg(target_os = "linux")]
 fn mpris_call(method: &str) -> Result<String, String> {
     let connection = Connection::session().map_err(|error| error.to_string())?;
     let names = zbus::blocking::fdo::DBusProxy::new(&connection)
@@ -75,6 +77,7 @@ fn mpris_call(method: &str) -> Result<String, String> {
     Err("No compatible MPRIS media player found".to_string())
 }
 
+#[cfg(target_os = "linux")]
 fn mpris_set_volume(volume: f64) -> Result<String, String> {
     let connection = Connection::session().map_err(|error| error.to_string())?;
     let names = zbus::blocking::fdo::DBusProxy::new(&connection)
@@ -101,6 +104,7 @@ fn mpris_set_volume(volume: f64) -> Result<String, String> {
     Err("No compatible MPRIS media player found".to_string())
 }
 
+#[cfg(target_os = "linux")]
 fn mpris_set_loop_status(loop_status: &str) -> Result<String, String> {
     let connection = Connection::session().map_err(|error| error.to_string())?;
     let names = zbus::blocking::fdo::DBusProxy::new(&connection)
@@ -126,6 +130,7 @@ fn mpris_set_loop_status(loop_status: &str) -> Result<String, String> {
     Err("No compatible MPRIS media player found".to_string())
 }
 
+#[cfg(target_os = "linux")]
 fn mpris_set_shuffle(shuffle: bool) -> Result<String, String> {
     let connection = Connection::session().map_err(|error| error.to_string())?;
     let names = zbus::blocking::fdo::DBusProxy::new(&connection)
@@ -136,6 +141,26 @@ fn mpris_set_shuffle(shuffle: bool) -> Result<String, String> {
         let name = name.as_str();
         if !name.starts_with("org.mpris.MediaPlayer2.") {
             continue;
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        fn mpris_call(_method: &str) -> Result<String, String> {
+            Err("External player controls are only supported on Linux".to_string())
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        fn mpris_set_volume(_volume: f64) -> Result<String, String> {
+            Err("External player controls are only supported on Linux".to_string())
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        fn mpris_set_loop_status(_loop_status: &str) -> Result<String, String> {
+            Err("External player controls are only supported on Linux".to_string())
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        fn mpris_set_shuffle(_shuffle: bool) -> Result<String, String> {
+            Err("External player controls are only supported on Linux".to_string())
         }
         let proxy = Proxy::new(
             &connection,
