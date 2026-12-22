@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b12">
+  <meta name="description" content="Max is an open-source Rust desktop library for offline music and video.">
+  <title>Max — Your media, your machine</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b12;
+      --panel: #111522;
+      --panel2: #171d2d;
+      --text: #f4f6fb;
+      --muted: #a4adc0;
+      --line: rgba(255,255,255,.1);
+      --accent: #9c7bff;
+      --cyan: #62ddcf;
+      --pink: #f28acb;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--text); background: var(--bg); line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+    .brand { display: flex; gap: 10px; align-items: center; font-weight: 850; letter-spacing: .15em; }
+    .logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; color: #080a10; background: linear-gradient(135deg,var(--cyan),var(--accent)); font-size: 19px; }
+    .nav-links { display: flex; gap: 24px; color: var(--muted); font-size: 14px; }
+    .nav-links a { text-decoration: none; }
+    .nav-links a:hover { color: white; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; align-items: center; padding: 72px 0 78px; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .18em; font-weight: 750; font-size: 12px; }
+    h1 { font-size: clamp(44px, 6vw, 72px); letter-spacing: -.055em; line-height: 1.02; margin: 18px 0; }
+    h1 span { color: var(--accent); }
+    .lead { max-width: 530px; color: var(--muted); font-size: 18px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 18px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border-radius: 12px; background: var(--accent); color: #100d18; font-weight: 800; text-decoration: none; }
+    .button.secondary { color: var(--text); background: var(--panel2); border: 1px solid var(--line); }
+    .micro { color: #7e899e; font-size: 13px; }
+    .preview { border: 1px solid var(--line); border-radius: 20px; padding: 12px; background: linear-gradient(145deg,#171c2a,#0c0f17); box-shadow: 0 28px 90px rgba(100,77,190,.18); transform: rotate(1deg); }
+    .window { overflow: hidden; border-radius: 13px; background: #0e111a; border: 1px solid rgba(255,255,255,.08); }
+    .windowbar { display: flex; gap: 6px; align-items: center; height: 35px; padding: 0 13px; color: #9199ab; font-size: 11px; border-bottom: 1px solid var(--line); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #f28acb; }
+    .dot:nth-child(2) { background: #f1c46e; }.dot:nth-child(3) { background: #62ddcf; }
+    .mock { display: grid; grid-template-columns: 100px 1fr; min-height: 278px; }
+    .side { padding: 15px 10px; border-right: 1px solid var(--line); color: #9099ad; font-size: 10px; }
+    .side b { display: block; color: var(--text); letter-spacing: .16em; margin: 0 0 21px 5px; }
+    .side div { padding: 7px; border-radius: 7px; margin-bottom: 4px; }
+    .side .active { background: #26213a; color: #cbbaff; }
+    .library { padding: 16px; }
+    .library h3 { margin: 0 0 10px; font-size: 18px; }
+    .track { display: grid; grid-template-columns: 25px 1fr auto; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 10px; }
+    .cover { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 6px; background: linear-gradient(135deg,#62ddcf,#9c7bff); color: #10131d; }
+    .sub { display: block; color: #828ba0; font-size: 9px; }
+    .time { color: #929bb0; }
+    .controls { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 10px; color: #afb7c7; }
+    .play { display: grid; place-items: center; width: 25px; height: 25px; color: #0c0e15; border-radius: 50%; background: var(--cyan); }
+    .caption { margin: 10px 4px 0; color: #7f899e; font-size: 11px; text-align: center; }
+    section { padding: 58px 0; border-top: 1px solid var(--line); }
+    h2 { font-size: clamp(28px,4vw,40px); line-height: 1.15; letter-spacing: -.035em; margin: 8px 0 12px; }
+    .section-lead { color: var(--muted); max-width: 680px; }
+    .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 28px; }
+    .card { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+    .card .icon { color: var(--cyan); font-size: 20px; }
+    .card h3 { margin: 8px 0 5px; font-size: 16px; }
+    .card p, .card li { color: var(--muted); font-size: 14px; margin: 0; }
+    .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 25px; }
+    .download { padding: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .download h3 { margin: 0 0 4px; }
+    .download p { color: var(--muted); font-size: 14px; min-height: 44px; }
+    code { color: #c8baff; background: #201b31; padding: 2px 6px; border-radius: 5px; }
+    pre { overflow-x: auto; padding: 15px; border-radius: 10px; color: #d8deea; background: #080a0f; font-size: 13px; }
+    .steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 25px; }
+    .step { padding: 18px; background: var(--panel); border-radius: 14px; }
+    .number { color: var(--pink); font-weight: 850; font-size: 13px; }
+    .step h3 { margin: 5px 0; font-size: 16px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+    .notice { margin-top: 18px; padding: 15px 18px; border-left: 3px solid var(--pink); background: #191420; color: #c4bdce; border-radius: 0 10px 10px 0; font-size: 14px; }
+    footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 28px 0 38px; color: #8993a8; font-size: 13px; }
+    footer a { color: #c5b7ff; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; gap: 35px; padding: 48px 0; }
+      .preview { max-width: 540px; margin: 0 auto; width: 100%; }
+      .grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { gap: 12px; font-size: 12px; }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px,1120px); }
+      .nav-links a:nth-child(2), .nav-links a:nth-child(3) { display: none; }
+      .grid, .downloads, .steps { grid-template-columns: 1fr; }
+      .mock { grid-template-columns: 82px 1fr; }
+      .library { padding: 12px 9px; }
+      .side { padding: 12px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header id="top" class="wrap nav">
+    <a class="brand" href="#top" aria-label="Max home"><span class="logo">M</span> MAX</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a><a href="#downloads">Downloads</a><a href="#usage">How to use</a>
+      <a href="https://github.com/AbhimanuKD/max">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow">Open source · Rust · Desktop</div>
+        <h1>Your media.<br>Your <span>machine.</span></h1>
+        <p class="lead">Max is an offline-first music and video library for your desktop. Keep your collection local, find it quickly, and open it with the player you already use.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/AbhimanuKD/max/releases/latest">Get the latest release</a>
+          <a class="button secondary" href="https://github.com/AbhimanuKD/max">Explore the source</a>
+        </div>
+        <p class="micro">Free and open source under the MIT license. No account required.</p>
+      </div>
+
+      <figure class="preview">
+        <div class="window">
+          <div class="windowbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span style="margin-left:7px">Max · Library</span></div>
+          <div class="mock">
+            <aside class="side"><b>MAX</b><div class="active">♫ &nbsp; Music</div><div>▣ &nbsp; Video</div><div>↓ &nbsp; Download</div><div>▤ &nbsp; Library</div></aside>
+            <div class="library">
+              <h3>Your music</h3>
+              <div class="track"><span class="cover">♪</span><span>Morning Light<span class="sub">Local library · FLAC</span></span><span class="time">3:42</span></div>
+              <div class="track"><span class="cover" style="background:linear-gradient(135deg,#f28acb,#f1c46e)">♫</span><span>Blue Horizon<span class="sub">Local library · MP3</span></span><span class="time">4:18</span></div>
+              <div class="track"><span class="cover" style="background:linear-gradient(135deg,#9c7bff,#f28acb)">♪</span><span>Night Drive<span class="sub">Local library · WAV</span></span><span class="time">3:56</span></div>
+              <div class="track"><span class="cover" style="background:linear-gradient(135deg,#62ddcf,#f1c46e)">♫</span><span>Quiet Places<span class="sub">Local library · OGG</span></span><span class="time">5:03</span></div>
+            </div>
+          </div>
+          <div class="controls"><span>♫ &nbsp; Morning Light</span><span>↻ &nbsp; ⤨ &nbsp; <i class="play">▶</i> &nbsp; ◼</span><span>Volume ━━━</span></div>
+        </div>
+        <figcaption class="caption">Illustrative interface preview (not a captured app screenshot)</figcaption>
+      </figure>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="eyebrow">Designed for your library</div>
+        <h2>Simple, local, and open.</h2>
+        <p class="section-lead">Max organizes media on your device. Playback opens files in your system’s default media app, letting your OS handle codecs and hardware acceleration.</p>
+        <div class="grid">
+          <article class="card"><div class="icon">♫</div><h3>Music library</h3><p>Browse local audio and read embedded track titles. Supports MP3, WAV, FLAC, OGG, M4A, AAC, OPUS, and WMA file types.</p></article>
+          <article class="card"><div class="icon">▣</div><h3>Video collection</h3><p>Find MP4, MKV, AVI, MOV, WebM, M4V, and WMV files, then open them in your default video player.</p></article>
+          <article class="card"><div class="icon">↓</div><h3>Direct downloads</h3><p>Save direct media URLs to your library for offline access. Only download media you have permission to use.</p></article>
+          <article class="card"><div class="icon">⤨</div><h3>Queue and discovery</h3><p>Queue tracks, browse your library, and use shuffle or repeat options.</p></article>
+          <article class="card"><div class="icon">⌂</div><h3>Local by default</h3><p>Your media stays on your device. Max does not require an account or cloud library.</p></article>
+          <article class="card"><div class="icon">⌘</div><h3>Open source</h3><p>Written in Rust and released under the MIT license. Read the source, report issues, and contribute on GitHub.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads">
+      <div class="wrap">
+        <div class="eyebrow">Downloads and builds</div>
+        <h2>Choose your platform.</h2>
+        <p class="section-lead">The current public release contains ready-to-download Linux packages. Windows packaging instructions are provided; a Windows executable is not included yet.</p>
+        <div class="downloads">
+          <article class="download">
+            <h3>Linux · x86_64</h3>
+            <p>Debian/Ubuntu package or portable archive. Install the `.deb` with your package manager or download the archive from the repository.</p>
+            <a class="button" href="https://github.com/AbhimanuKD/max/tree/main/release/linux">View Linux files</a>
+            <pre>sudo apt install ./max-player_0.1.0_amd64.deb</pre>
+          </article>
+          <article class="download">
+            <h3>Windows · x86_64</h3>
+            <p>Build the native executable on Windows with Rust. The packaging script prepares `Max.exe` and a ZIP under `release/windows/`.</p>
+            <a class="button secondary" href="https://github.com/AbhimanuKD/max/blob/main/scripts/package-windows.ps1">Windows build script</a>
+            <pre>.\scripts\package-windows.ps1</pre>
+          </article>
+        </div>
+        <div class="notice"><strong>Playback note:</strong> Max is a media library UI, not an embedded VLC replacement. It launches your system’s default audio/video player. MPRIS transport controls are available on compatible Linux desktops.</div>
+      </div>
+    </section>
+
+    <section id="usage">
+      <div class="wrap">
+        <div class="eyebrow">Getting started</div>
+        <h2>Your library in a few steps.</h2>
+        <p class="section-lead">The app works offline for media already on your device. Internet is only needed for direct URL downloads or obtaining the app.</p>
+        <div class="steps">
+          <article class="step"><div class="number">01 / INSTALL</div><h3>Install Max</h3><p>Linux users can install the `.deb` release. Developers can build with `cargo build --release`.</p></article>
+          <article class="step"><div class="number">02 / ADD MEDIA</div><h3>Choose your files</h3><p>Open <strong>Library → Add files</strong>, or use <strong>Choose folder</strong> to select a media folder.</p></article>
+          <article class="step"><div class="number">03 / PLAY</div><h3>Open a track</h3><p>Select <strong>Music</strong> or <strong>Video</strong> and press the play button to open the selected file in your system player.</p></article>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Build from source</h3>
+          <pre>git clone https://github.com/AbhimanuKD/max.git
+cd max
+cargo run --release</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="project">
+      <div class="wrap">
+        <div class="eyebrow">Project details</div>
+        <h2>Made to be shared.</h2>
+        <div class="grid">
+          <article class="card"><h3>Technology</h3><p>Rust · egui/eframe desktop UI · local filesystem library · system media player integration.</p></article>
+          <article class="card"><h3>License</h3><p>MIT. You can use, modify, distribute, and contribute under the terms in the repository’s LICENSE file.</p></article>
+          <article class="card"><h3>Contribute</h3><p>Open an issue or pull request. Read the source and build instructions in the public GitHub repository.</p></article>
+        </div>
+        <div class="actions"><a class="button" href="https://github.com/AbhimanuKD/max">Open Max on GitHub ↗</a><a class="button secondary" href="https://github.com/AbhimanuKD/max/issues">Report an issue</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© Max contributors · MIT License</span>
+    <span><a href="https://github.com/AbhimanuKD/max">GitHub</a> · Offline-first · Built with Rust</span>
+  </footer>
+</body>
+</html>

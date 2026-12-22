@@ -1,54 +1,101 @@
 # Max
 
-Max is an open-source, offline-first music and video player written in Rust.
+**Your media. Your machine.** Max is an offline-first desktop media library written in Rust. It organizes local music and video and opens selected files with your system's default media player.
+
+[Project landing page](index.html) · [Latest GitHub release](https://github.com/AbhimanuKD/max/releases/latest) · [Source code](https://github.com/AbhimanuKD/max)
 
 ## Features
 
-- Local music library with metadata titles
-- MP3, WAV, FLAC, OGG, M4A, AAC, OPUS, and WMA playback via the system player
-- Direct URL music downloads
-- MP4, MKV, AVI, MOV, WebM, M4V, and WMV library support
-- Native system-player integration for hardware-accelerated audio and video playback
-- Shuffle, repeat, queue, and volume controls
-- MPRIS-compatible desktop player controls for play/pause, stop, next, volume, repeat, and shuffle
-- Configurable creator social links
-- Local library with no accounts or cloud dependency
+- Local audio library with embedded title metadata when available
+- Audio file support: MP3, WAV, FLAC, OGG, M4A, AAC, OPUS, and WMA
+- Video library support: MP4, MKV, AVI, MOV, WebM, M4V, and WMV
+- Open media with the operating system's default player
+- Direct media URL downloads for offline use
+- Queue, shuffle, repeat, and system-player control integration
+- Configurable Instagram and LinkedIn links
+- No account or cloud-library requirement
 
-## Build
+> **Playback:** Max is a local library and launcher, not an embedded VLC replacement. Audio and video play in your system's default media player. MPRIS transport control works with compatible Linux desktop players.
+
+## Downloads
+
+The Linux packages currently available in the repository are:
+
+- [Debian/Ubuntu `.deb`](release/linux/max-player_0.1.0_amd64.deb)
+- [Linux x86_64 portable archive](release/linux/Max-Linux-x86_64.tar.gz)
+
+Windows packaging instructions and a PowerShell build script are included, but a prebuilt Windows `.exe` is not currently published. Build it on Windows using the instructions below.
+
+## Install on Linux
+
+Install the Debian package:
 
 ```bash
-cargo build --release
-cargo run
+sudo apt install ./release/linux/max-player_0.1.0_amd64.deb
 ```
 
-## Install
-
-Linux users can run:
+Or build and install from source:
 
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-The installer installs Linux desktop build libraries, builds Max in release mode, and adds it to `~/.local/bin` and the application menu.
+The installer supports apt, dnf, and pacman-based distributions. It installs desktop build dependencies, builds Max, and adds a launcher in the user's application menu.
 
-## Platform packages
+## Build from source
 
-Run `scripts/package-linux.sh` after a Linux release build to create a Debian package and portable archive under `release/linux/`. On Windows, run `scripts/package-windows.ps1` in PowerShell to build `Max.exe` and a ZIP package under `release/windows/`. These packages are not published automatically yet.
+Install Rust and the desktop development libraries required by eframe and your platform, then run:
+
+```bash
+cargo build --locked --release
+cargo run
+```
+
+On Debian/Ubuntu, the Linux build libraries can be installed with:
+
+```bash
+sudo apt install build-essential pkg-config libx11-dev libxcursor-dev \
+  libxkbcommon-dev libwayland-dev libasound2-dev
+```
+
+## Build release packages
+
+### Linux
+
+Build the release binary, then make the `.deb` and portable archive:
+
+```bash
+cargo build --locked --release
+scripts/package-linux.sh
+```
+
+Outputs are written to `release/linux/`.
+
+### Windows
+
+On a Windows machine with Rust installed, run in PowerShell:
+
+```powershell
+.\scripts\package-windows.ps1
+```
+
+This builds `Max.exe` and a ZIP archive under `release\windows\`. Windows packaging has not been run or verified in this Linux environment.
 
 ## Usage
 
-1. Use **Add files** or place media in the library folder.
-2. Open **Music** to play audio.
-3. Open **Video** to launch video files in the system media player.
-4. Use **Download** with a direct media URL.
-5. Enter Instagram and LinkedIn URLs under **About**, then save them.
+1. Launch Max.
+2. Open **Library** and use **Add files** to copy media into the library, or choose a folder to scan.
+3. Use **Music** or **Video** to browse the discovered local files.
+4. Select a media item to open it with your system's default player.
+5. In **Download**, enter a direct media file URL to save it to the library. Respect copyright and the source site's terms.
+6. In **About**, add your own Instagram and LinkedIn profile URLs and save.
 
-## Social links
+## Privacy and social links
 
-Instagram and LinkedIn links are not prefilled because they were not provided. Set them in the app's About tab or in `social-links.json` inside the library folder.
+Your media library is stored locally. The app does not need an account or cloud service. Instagram and LinkedIn links are not preset; add your own in **About**. Direct downloads require an internet connection.
 
-## License
+## Project and license
 
-MIT. Contributions and forks are welcome.
+Max is written in Rust with egui/eframe. Contributions and forks are welcome. Licensed under the [MIT License](LICENSE).
 
