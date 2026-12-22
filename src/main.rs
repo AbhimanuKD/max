@@ -73,6 +73,47 @@ fn download_filename(url: &Url) -> Result<String, String> {
     Ok(safe_name.to_string())
 }
 
+fn audio_signature_status(extension: &str, prefix: &[u8]) -> Option<bool> {
+    match extension {
+        "mp3" | "aac" if prefix.starts_with(b"ID3") => Some(true),
+        "mp3" if prefix.len() < 4 => None,
+        "mp3" => {
+            let header = u32::from_be_bytes([prefix[0], prefix[1], prefix[2], prefix[3]]);
+            let version = (header >> 19) & 0b11;
+            let layer = (header >> 17) & 0b11;
+            let bitrate = (header >> 12) & 0b1111;
+            let sample_rate = (header >> 10) & 0b11;
+            Some(
+                header >> 21 == 0x7ff
+                    && version != 0b01
+                    && layer != 0
+                    && bitrate != 0
+                    && bitrate != 0b1111
+                    && sample_rate != 0b11,
+            )
+        }
+        "wav" if prefix.len() < 12 => None,
+        "wav" => Some(
+            (prefix.starts_with(b"RIFF") || prefix.starts_with(b"RF64"))
+                && prefix.get(8..12) == Some(b"WAVE"),
+        ),
+        "flac" if prefix.len() < 4 => None,
+        "flac" => Some(prefix.starts_with(b"fLaC")),
+        "ogg" | "opus" if prefix.len() < 4 => None,
+        "ogg" | "opus" => Some(prefix.starts_with(b"OggS")),
+        "m4a" if prefix.len() < 12 => None,
+        "m4a" => Some(prefix.get(4..8) == Some(b"ftyp")),
+        "aac" if prefix.len() < 2 => None,
+        "aac" => Some(prefix[0] == 0xff && prefix[1] & 0xf6 == 0xf0),
+        "wma" if prefix.len() < 16 => None,
+        "wma" => Some(prefix.starts_with(&[
+            0x30, 0x26, 0xb2, 0x75, 0x8e, 0x66, 0xcf, 0x11, 0xa6, 0xd9, 0x00, 0xaa, 0x00, 0x62,
+            0xce, 0x6c,
+        ])),
+        _ => Some(false),
+    }
+}
+
 fn copy_without_overwrite(source: &Path, library: &Path) -> io::Result<PathBuf> {
     let filename = source
         .file_name()
@@ -201,6 +242,13 @@ fn download_to_library(url: &str, library: &Path) -> Result<(PathBuf, u64), Stri
     let result = (|| {
         let mut total = 0u64;
         let mut buffer = [0u8; 64 * 1024];
+        let extension = Path::new(&filename)
+            .extension()
+            .and_then(|value| value.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let mut prefix = Vec::with_capacity(16);
+        let mut signature_validated = false;
         loop {
             let count = response
                 .read(&mut buffer)
@@ -214,12 +262,27 @@ fn download_to_library(url: &str, library: &Path) -> Result<(PathBuf, u64), Stri
             if total > MAX_DOWNLOAD_BYTES {
                 return Err("File is larger than the 512 MiB download limit".to_string());
             }
+            if !signature_validated {
+                let prefix_size = 16usize.saturating_sub(prefix.len()).min(count);
+                prefix.extend_from_slice(&buffer[..prefix_size]);
+                match audio_signature_status(&extension, &prefix) {
+                    Some(true) => signature_validated = true,
+                    Some(false) => {
+                        return Err("Downloaded content does not match a supported audio format"
+                            .to_string());
+                    }
+                    None => {}
+                }
+            }
             output
                 .write_all(&buffer[..count])
                 .map_err(|error| format!("Cannot write download: {error}"))?;
         }
         if total == 0 {
             return Err("The server returned an empty audio file".to_string());
+        }
+        if !signature_validated {
+            return Err("Downloaded content has an incomplete audio file header".to_string());
         }
         output
             .sync_all()
@@ -803,6 +866,39 @@ mod tests {
                 .unwrap(),
             "song.MP3"
         );
+    }
+
+    #[test]
+    fn downloaded_content_must_match_a_supported_audio_signature() {
+        let signatures: &[(&str, &[u8])] = &[
+            ("mp3", b"ID3"),
+            ("wav", b"RIFF\0\0\0\0WAVE"),
+            ("flac", b"fLaC"),
+            ("ogg", b"OggS"),
+            ("opus", b"OggS"),
+            ("m4a", b"\0\0\0\x18ftypM4A "),
+            ("aac", b"\xff\xf1"),
+            (
+                "wma",
+                &[
+                    0x30, 0x26, 0xb2, 0x75, 0x8e, 0x66, 0xcf, 0x11, 0xa6, 0xd9, 0x00, 0xaa, 0x00,
+                    0x62, 0xce, 0x6c,
+                ],
+            ),
+        ];
+        for (extension, signature) in signatures {
+            assert_eq!(
+                audio_signature_status(extension, signature),
+                Some(true),
+                "{extension}",
+            );
+        }
+        assert_eq!(
+            audio_signature_status("mp3", b"\xff\xfb\x90\x64"),
+            Some(true),
+        );
+        assert_eq!(audio_signature_status("mp3", b"<html>"), Some(false));
+        assert_eq!(audio_signature_status("wav", b"RIFF"), None);
     }
 
     #[test]
